@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LB Care
 
-## Getting Started
+Aplicação web progressiva para organizar a rotina de cuidados, prescrições, estoque, observações diárias e histórico clínico.
 
-First, run the development server:
+## Requisitos
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
+- Node.js compatível com Next.js 16
+- `pnpm`
+- Docker Desktop para executar o Supabase localmente
+
+## Configuração local
+
+```powershell
+pnpm install
+Copy-Item .env.example .env.local
+pnpm exec supabase start
+pnpm exec supabase db reset
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Preencha `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` em `.env.local` com os valores exibidos pelo Supabase local. O arquivo `.env.local` não deve ser versionado.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+No painel do Supabase, permita os redirects `http://localhost:3000/auth/callback` e a URL de produção terminada em `/auth/callback` em **Authentication → URL Configuration**.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Desenvolvimento
 
-## Learn More
+```powershell
+pnpm typecheck
+pnpm lint
+pnpm format:check
+pnpm test:coverage
+pnpm test:stories
+pnpm build
+pnpm storybook
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Publicação
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+O projeto usa Vercel. Pushes para `main` publicam a versão de produção; outras branches geram previews.
