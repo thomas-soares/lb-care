@@ -4,7 +4,14 @@ import { env, isSupabaseConfigured } from '@/env';
 import { appRoutes } from '@/lib/routes';
 import type { Database } from '@/lib/supabase/database.types';
 
-const publicPaths = [appRoutes.login, appRoutes.signUp, '/offline', '/auth'];
+const publicPaths = [
+  appRoutes.login,
+  appRoutes.signUp,
+  '/offline',
+  '/auth',
+  '/manifest.webmanifest',
+  '/sw.js',
+];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });

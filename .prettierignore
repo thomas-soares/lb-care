@@ -2,6 +2,7 @@ node_modules
 .next
 coverage
 storybook-static
+supabase/.temp
 .agents
 docs
 AGENTS.md
