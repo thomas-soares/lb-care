@@ -15,7 +15,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run --project unit",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --project unit --coverage && pnpm exec node scripts/check-changed-coverage.mjs",
+    "test:coverage": "vitest run --project unit --coverage",
     "test:stories": "vitest run --project storybook",
     "prepare": "husky"
   },

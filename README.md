@@ -34,7 +34,7 @@ pnpm build
 pnpm storybook
 ```
 
-`pnpm test:coverage` preserves the current project-wide coverage baseline and requires 80% line coverage on changed production files, plus 80% branch coverage when the file contains branches.
+`pnpm test:coverage` uses Vitest's native thresholds and requires at least 80% line and branch coverage in every production file included in the report.
 
 ## Publicação
 
