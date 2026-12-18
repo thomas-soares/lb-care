@@ -31,4 +31,27 @@ describe('patientSchema', () => {
       }).success,
     ).toBe(false);
   });
+
+  it('accepts an omitted optional water goal and trims patient notes', () => {
+    const result = patientSchema.safeParse({
+      name: 'Pessoa assistida',
+      isMelhorEmCasa: false,
+      notes: '  Observação  ',
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data.notes).toBe('Observação');
+  });
+
+  it('requires an integer positive water goal', () => {
+    for (const dailyWaterGoalMl of ['0', '-2', '1.5', 'invalid']) {
+      expect(
+        patientSchema.safeParse({
+          name: 'Pessoa assistida',
+          isMelhorEmCasa: false,
+          dailyWaterGoalMl,
+        }).success,
+      ).toBe(false);
+    }
+  });
 });
