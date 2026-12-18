@@ -39,6 +39,26 @@ describe('careLogSchema', () => {
 
     expect(waterResult.success).toBe(false);
     expect(dietResult.success).toBe(true);
+    expect(
+      careLogSchema.safeParse({
+        ...validBase,
+        category: 'water',
+        volumeMl: 'not-a-number',
+      }).success,
+    ).toBe(false);
+  });
+
+  it('accepts zero flush water and rejects negative or non-numeric flush values', () => {
+    for (const flushWaterMl of ['0', '12.5']) {
+      expect(
+        careLogSchema.safeParse({ ...validBase, flushWaterMl }).success,
+      ).toBe(true);
+    }
+    for (const flushWaterMl of ['-1', 'invalid']) {
+      expect(
+        careLogSchema.safeParse({ ...validBase, flushWaterMl }).success,
+      ).toBe(false);
+    }
   });
 
   it('requires a diaper type and dressing location for those categories', () => {
@@ -66,5 +86,33 @@ describe('careLogSchema', () => {
     });
 
     expect(result.success).toBe(false);
+  });
+
+  it('accepts inventory usage only with an item and a positive quantity', () => {
+    const result = careLogSchema.safeParse({
+      ...validBase,
+      consumeInventory: true,
+      inventoryItemId: '7bc00743-6e10-4d46-887f-1ebfa5d5f724',
+      inventoryQuantity: '2',
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it('requires a dressing location and a diaper type for their categories', () => {
+    expect(
+      careLogSchema.safeParse({
+        ...validBase,
+        category: 'diaper',
+        diaperType: 'urine',
+      }).success,
+    ).toBe(true);
+    expect(
+      careLogSchema.safeParse({
+        ...validBase,
+        category: 'dressing',
+        location: '',
+      }).success,
+    ).toBe(false);
   });
 });
