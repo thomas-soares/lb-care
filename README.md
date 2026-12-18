@@ -34,6 +34,8 @@ pnpm build
 pnpm storybook
 ```
 
+`pnpm test:coverage` preserves the current project-wide coverage baseline and requires 80% line coverage on changed production files, plus 80% branch coverage when the file contains branches.
+
 ## Publicação
 
 O projeto usa Vercel. Pushes para `main` publicam a versão de produção; outras branches geram previews.
