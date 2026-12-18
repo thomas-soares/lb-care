@@ -27,4 +27,30 @@ describe('clinicalEventSchema', () => {
       }).success,
     ).toBe(false);
   });
+
+  it('trims optional text and accepts each supported event status', () => {
+    for (const status of ['scheduled', 'completed', 'canceled'] as const) {
+      const result = clinicalEventSchema.safeParse({
+        ...validEvent,
+        status,
+        specialty: '  Enfermagem  ',
+      });
+
+      expect(result.success).toBe(true);
+      if (result.success) expect(result.data.specialty).toBe('Enfermagem');
+    }
+  });
+
+  it('rejects text exceeding the documented field limits', () => {
+    expect(
+      clinicalEventSchema.safeParse({ ...validEvent, title: 'x'.repeat(181) })
+        .success,
+    ).toBe(false);
+    expect(
+      clinicalEventSchema.safeParse({
+        ...validEvent,
+        professionalName: 'x'.repeat(161),
+      }).success,
+    ).toBe(false);
+  });
 });
