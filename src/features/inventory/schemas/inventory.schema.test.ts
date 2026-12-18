@@ -40,4 +40,52 @@ describe('inventory schemas', () => {
       }).success,
     ).toBe(false);
   });
+
+  it('accepts medication inventory linked to a medication', () => {
+    expect(
+      inventoryItemSchema.safeParse({
+        itemType: 'medication',
+        medicationId: '7bc00743-6e10-4d46-887f-1ebfa5d5f724',
+        name: 'Medication',
+        unit: 'tablets',
+        initialQuantity: '0',
+        minAlertQuantity: '',
+        source: 'sus_pickup',
+      }).success,
+    ).toBe(true);
+  });
+
+  it('rejects negative and non-numeric inventory quantities', () => {
+    for (const [field, value] of [
+      ['initialQuantity', '-1'],
+      ['initialQuantity', 'invalid'],
+      ['minAlertQuantity', '-1'],
+      ['minAlertQuantity', 'invalid'],
+    ] as const) {
+      expect(
+        inventoryItemSchema.safeParse({
+          itemType: 'diaper',
+          medicationId: '',
+          name: 'Diaper',
+          unit: 'units',
+          initialQuantity: '2',
+          minAlertQuantity: '1',
+          source: 'manual',
+          [field]: value,
+        }).success,
+      ).toBe(false);
+    }
+  });
+
+  it('accepts valid stock movements and trims notes', () => {
+    const result = inventoryMovementSchema.safeParse({
+      movementType: 'adjustment',
+      quantity: '2.5',
+      source: 'care_log_usage',
+      notes: '  Updated after count  ',
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data.notes).toBe('Updated after count');
+  });
 });
