@@ -9,12 +9,12 @@ export const patientKeys = {
   current: () => [...patientKeys.all, 'current'] as const,
 };
 
-export function useCurrentPatient() {
+export function useCurrentPatient(enabled = true) {
   const supabase = createClient();
 
   return useQuery({
     queryKey: patientKeys.current(),
-    enabled: Boolean(supabase),
+    enabled: Boolean(supabase) && enabled,
     queryFn: async () => {
       if (!supabase)
         throw new Error('A conexão com o banco de dados não está configurada.');

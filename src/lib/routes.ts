@@ -3,6 +3,7 @@ export const appRoutes = {
   signUp: '/sign-up',
   today: '/today',
   patient: '/patient',
+  newPatient: '/patients/new',
   medications: '/medications',
   inventory: '/inventory',
   clinicalHistory: '/clinical-history',

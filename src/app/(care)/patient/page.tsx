@@ -1,4 +1,6 @@
 import { PatientForm } from '@/features/patients/components/PatientForm';
+import Link from 'next/link';
+import { appRoutes } from '@/lib/routes';
 
 export default function PatientPage() {
   return (
@@ -18,6 +20,12 @@ export default function PatientPage() {
       <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-7">
         <PatientForm />
       </div>
+      <Link
+        className="inline-flex min-h-11 items-center rounded-xl border border-teal-800 px-4 text-sm font-semibold text-teal-900 hover:bg-teal-50"
+        href={appRoutes.newPatient}
+      >
+        Adicionar outro paciente
+      </Link>
     </section>
   );
 }

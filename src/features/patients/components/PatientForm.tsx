@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { Button } from '@/components/ui/Button/Button';
 import {
@@ -24,34 +24,43 @@ const defaultValues: PatientFormValues = {
   notes: '',
 };
 
-export function PatientForm() {
-  const patientQuery = useCurrentPatient();
+export function PatientForm({
+  mode = 'profile',
+}: {
+  mode?: 'profile' | 'create';
+}) {
+  const isCreateMode = mode === 'create';
+  const patientQuery = useCurrentPatient(!isCreateMode);
   const createPatient = useCreatePatient();
   const updatePatient = useUpdatePatient();
+  const [isCreated, setIsCreated] = useState(false);
   const form = useForm<PatientFormValues>({
     resolver: zodResolver(patientSchema),
-    defaultValues: patientQuery.data
-      ? {
-          name: patientQuery.data.name,
-          birthDate: patientQuery.data.birth_date ?? '',
-          isMelhorEmCasa: patientQuery.data.is_melhor_em_casa,
-          melhorEmCasaStartDate:
-            patientQuery.data.melhor_em_casa_start_date ?? '',
-          melhorEmCasaNotes: patientQuery.data.melhor_em_casa_notes,
-          dailyWaterGoalMl:
-            patientQuery.data.daily_water_goal_ml?.toString() ?? '',
-          notes: patientQuery.data.notes,
-        }
-      : defaultValues,
+    defaultValues:
+      !isCreateMode && patientQuery.data
+        ? {
+            name: patientQuery.data.name,
+            birthDate: patientQuery.data.birth_date ?? '',
+            isMelhorEmCasa: patientQuery.data.is_melhor_em_casa,
+            melhorEmCasaStartDate:
+              patientQuery.data.melhor_em_casa_start_date ?? '',
+            melhorEmCasaNotes: patientQuery.data.melhor_em_casa_notes,
+            dailyWaterGoalMl:
+              patientQuery.data.daily_water_goal_ml?.toString() ?? '',
+            notes: patientQuery.data.notes,
+          }
+        : defaultValues,
   });
   const { errors, isSubmitting } = form.formState;
-  const isEditing = Boolean(patientQuery.data);
+  const isEditing = !isCreateMode && Boolean(patientQuery.data);
   const isMelhorEmCasa = useWatch({
     control: form.control,
     name: 'isMelhorEmCasa',
   });
 
   useEffect(() => {
+    if (isCreateMode) return;
+
     if (patientQuery.data) {
       form.reset({
         name: patientQuery.data.name,
@@ -67,18 +76,23 @@ export function PatientForm() {
     } else if (patientQuery.data === null) {
       form.reset(defaultValues);
     }
-  }, [form, patientQuery.data]);
+  }, [form, isCreateMode, patientQuery.data]);
 
   async function onSubmit(values: PatientFormValues) {
     form.clearErrors('root');
+    setIsCreated(false);
     try {
-      if (patientQuery.data) {
+      if (!isCreateMode && patientQuery.data) {
         await updatePatient.mutateAsync({
           patientId: patientQuery.data.id,
           values,
         });
       } else {
         await createPatient.mutateAsync(values);
+        if (isCreateMode) {
+          form.reset(defaultValues);
+          setIsCreated(true);
+        }
       }
     } catch {
       form.setError('root', {
@@ -89,7 +103,7 @@ export function PatientForm() {
     }
   }
 
-  if (patientQuery.isPending) {
+  if (!isCreateMode && patientQuery.isPending) {
     return (
       <p className="animate-pulse text-sm text-stone-500">
         Carregando dados do paciente…
@@ -97,7 +111,7 @@ export function PatientForm() {
     );
   }
 
-  if (patientQuery.isError) {
+  if (!isCreateMode && patientQuery.isError) {
     return (
       <p
         className="rounded-xl bg-rose-50 p-4 text-sm text-rose-900"
@@ -179,7 +193,7 @@ export function PatientForm() {
               Pessoa assistida
             </p>
             <p className="mt-1 text-lg font-semibold text-stone-900">
-              {patientQuery.data.name}
+              {patientQuery.data?.name}
             </p>
           </div>
           <label className="flex min-h-11 items-center gap-3 text-sm font-medium text-stone-800">
@@ -250,6 +264,11 @@ export function PatientForm() {
           {errors.root.message}
         </p>
       )}
+      {isCreated && (
+        <p className="text-sm text-emerald-800" role="status">
+          Pessoa assistida cadastrada com sucesso.
+        </p>
+      )}
       <Button
         isLoading={
           isSubmitting || createPatient.isPending || updatePatient.isPending
@@ -257,7 +276,11 @@ export function PatientForm() {
         size="lg"
         type="submit"
       >
-        {isEditing ? 'Salvar perfil' : 'Cadastrar paciente'}
+        {isEditing
+          ? 'Salvar perfil'
+          : isCreateMode
+            ? 'Cadastrar outra pessoa assistida'
+            : 'Cadastrar paciente'}
       </Button>
     </form>
   );
