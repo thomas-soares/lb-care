@@ -3,8 +3,8 @@ import { getSafeRedirectPath } from './safe-redirect';
 
 describe('getSafeRedirectPath', () => {
   it('keeps redirects on the current origin', () => {
-    expect(getSafeRedirectPath('/hoje?view=day', 'https://example.com')).toBe(
-      '/hoje?view=day',
+    expect(getSafeRedirectPath('/today?view=day', 'https://example.com')).toBe(
+      '/today?view=day',
     );
   });
 
@@ -13,6 +13,6 @@ describe('getSafeRedirectPath', () => {
     '//attacker.example',
     '/\\attacker.example',
   ])('rejects external redirect %s', (target) => {
-    expect(getSafeRedirectPath(target, 'https://example.com')).toBe('/hoje');
+    expect(getSafeRedirectPath(target, 'https://example.com')).toBe('/today');
   });
 });

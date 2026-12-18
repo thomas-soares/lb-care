@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 import { Button } from '@/components/ui/Button/Button';
+import { appRoutes } from '@/lib/routes';
 import { useInventoryItems } from '@/features/inventory/hooks/useInventory';
 import { useMedications } from '@/features/medications/hooks/useMedications';
 import { createClient } from '@/lib/supabase/client';
@@ -226,7 +227,7 @@ export function CareLogForm({
                         Cadastre o item em{' '}
                         <Link
                           className="font-semibold text-teal-800 underline"
-                          href="/estoque"
+                          href={appRoutes.inventory}
                         >
                           Estoque
                         </Link>

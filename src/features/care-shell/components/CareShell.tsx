@@ -2,14 +2,15 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { appRoutes } from '@/lib/routes';
 import type { ReactNode } from 'react';
 import { LogoutButton } from './LogoutButton';
 
 const navigation = [
-  { href: '/hoje', label: 'Hoje' },
-  { href: '/medicamentos', label: 'Medicamentos' },
-  { href: '/estoque', label: 'Estoque' },
-  { href: '/historico-clinico', label: 'Histórico clínico' },
+  { href: appRoutes.today, label: 'Hoje' },
+  { href: appRoutes.medications, label: 'Medicamentos' },
+  { href: appRoutes.inventory, label: 'Estoque' },
+  { href: appRoutes.clinicalHistory, label: 'Histórico clínico' },
 ];
 
 export function CareShell({ children }: { children: ReactNode }) {
@@ -22,7 +23,7 @@ export function CareShell({ children }: { children: ReactNode }) {
           <Link
             aria-label="LB Care, página inicial"
             className="flex items-center gap-3"
-            href="/hoje"
+            href={appRoutes.today}
           >
             <span className="grid size-10 place-items-center rounded-xl bg-teal-800 text-lg font-bold text-white">
               +

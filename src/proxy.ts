@@ -1,9 +1,10 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { env, isSupabaseConfigured } from '@/env';
+import { appRoutes } from '@/lib/routes';
 import type { Database } from '@/lib/supabase/database.types';
 
-const publicPaths = ['/login', '/cadastro', '/offline', '/auth'];
+const publicPaths = [appRoutes.login, appRoutes.signUp, '/offline', '/auth'];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -42,15 +43,15 @@ export async function proxy(request: NextRequest) {
     request.nextUrl.pathname.startsWith(path),
   );
   const isLoginPath =
-    request.nextUrl.pathname === '/login' ||
-    request.nextUrl.pathname === '/cadastro';
+    request.nextUrl.pathname === appRoutes.login ||
+    request.nextUrl.pathname === appRoutes.signUp;
 
   if (!data?.claims && !isPublicPath && request.nextUrl.pathname !== '/') {
-    return NextResponse.redirect(new URL('/login', request.url));
+    return NextResponse.redirect(new URL(appRoutes.login, request.url));
   }
 
   if (data?.claims && (isLoginPath || request.nextUrl.pathname === '/')) {
-    return NextResponse.redirect(new URL('/hoje', request.url));
+    return NextResponse.redirect(new URL(appRoutes.today, request.url));
   }
 
   return response;

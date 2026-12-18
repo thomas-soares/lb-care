@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/Button/Button';
+import { appRoutes } from '@/lib/routes';
 import { createClient } from '@/lib/supabase/client';
 import {
   loginSchema,
@@ -47,7 +48,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         password: values.password,
         options: {
           data: { full_name: values.fullName },
-          emailRedirectTo: `${window.location.origin}/auth/callback?next=/hoje`,
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=${appRoutes.today}`,
         },
       });
 
@@ -193,7 +194,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         {isSignUp ? 'Já tem acesso?' : 'Primeira vez por aqui?'}{' '}
         <Link
           className="font-semibold text-teal-800 underline-offset-4 hover:underline"
-          href={isSignUp ? '/login' : '/cadastro'}
+          href={isSignUp ? appRoutes.login : appRoutes.signUp}
         >
           {isSignUp ? 'Entrar' : 'Criar conta'}
         </Link>

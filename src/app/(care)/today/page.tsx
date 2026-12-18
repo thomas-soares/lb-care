@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { CareLogForm } from '@/features/care-logs/components/CareLogForm';
+import { appRoutes } from '@/lib/routes';
 import { useCareLogsForDay } from '@/features/care-logs/hooks/useCareLogs';
 import { formatShift } from '@/features/care-logs/utils/care-log.utils';
 import { DailyObservationSection } from '@/features/observations/components/DailyObservationSection';
@@ -79,7 +80,7 @@ export default function TodayPage() {
         </p>
         <Link
           className="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-teal-800 px-5 text-base font-semibold text-white hover:bg-teal-900"
-          href="/paciente"
+          href={appRoutes.patient}
         >
           Cadastrar perfil
         </Link>
@@ -151,7 +152,7 @@ export default function TodayPage() {
           </p>
           <Link
             className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-teal-800 underline-offset-4 hover:underline"
-            href="/paciente"
+            href={appRoutes.patient}
           >
             Ver perfil
           </Link>
