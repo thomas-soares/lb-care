@@ -29,4 +29,35 @@ describe('medicationSchema', () => {
       }).success,
     ).toBe(true);
   });
+
+  it('trims text values and accepts every supported shift', () => {
+    for (const shift of ['M', 'T', 'N', 'Md'] as const) {
+      const result = medicationSchema.safeParse({
+        name: '  Medication  ',
+        dosage: '  1 tablet  ',
+        unit: '  tablet  ',
+        prescribingDoctor: '',
+        instructions: '',
+        shift,
+        targetTime: '08:00',
+      });
+
+      expect(result.success).toBe(true);
+      if (result.success) expect(result.data.name).toBe('Medication');
+    }
+  });
+
+  it('rejects medication fields longer than their limits', () => {
+    expect(
+      medicationSchema.safeParse({
+        name: 'x'.repeat(181),
+        dosage: '1',
+        unit: 'tablet',
+        prescribingDoctor: '',
+        instructions: '',
+        shift: 'M',
+        targetTime: '08:00',
+      }).success,
+    ).toBe(false);
+  });
 });
